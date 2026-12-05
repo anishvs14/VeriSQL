@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+backend/data/
+*.duckdb
+*.duckdb.wal
+*.db
+node_modules/
+dist/
+# Local sample CSVs
+my_orders.csv

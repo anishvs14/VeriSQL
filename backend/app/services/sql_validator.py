@@ -157,4 +157,4 @@ def validate_sql(
         sql=root.sql(dialect=DIALECT, comments=False),
         original_sql=text,
         limit_applied=limit_applied,
-    )
+    )   

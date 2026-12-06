@@ -1,4 +1,5 @@
 """FastAPI entrypoint. Run from backend/: uvicorn app.main:app --reload"""
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -6,8 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.demo_data import DEMO_DATASET_ID, ensure_demo_dataset
-from app.routers import datasets
+from app.routers import ask, datasets
 from app.services.dataset_store import cleanup_stale_files, dataset_exists
+
+# Makes the agent's per-attempt log lines visible in the uvicorn console.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
 @asynccontextmanager
@@ -18,7 +22,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Text-to-SQL Data Copilot", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Text-to-SQL Data Copilot", version="0.3.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -28,6 +32,7 @@ app.add_middleware(
 )
 
 app.include_router(datasets.router)
+app.include_router(ask.router)
 
 
 @app.get("/health")

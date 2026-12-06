@@ -43,6 +43,20 @@ class Settings:
         default_factory=lambda: os.getenv("DUCKDB_MEMORY_LIMIT", "256MB")
     )
 
+    # --- LLM (Part 3) ---
+    llm_provider: str = field(
+        default_factory=lambda: os.getenv("LLM_PROVIDER", "groq").strip().lower()
+    )
+    groq_api_key: str = field(default_factory=lambda: os.getenv("GROQ_API_KEY", "").strip())
+    groq_model: str = field(
+        default_factory=lambda: os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+    )
+    llm_timeout_seconds: float = field(
+        default_factory=lambda: _float_env("LLM_TIMEOUT_SECONDS", 30.0)
+    )
+    # Retries after the first attempt, so the agent makes at most 1 + max_sql_retries attempts.
+    max_sql_retries: int = field(default_factory=lambda: _int_env("MAX_SQL_RETRIES", 3))
+
     @property
     def datasets_dir(self) -> Path:
         return self.data_dir / "datasets"

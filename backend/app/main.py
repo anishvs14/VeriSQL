@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.demo_data import DEMO_DATASET_ID, ensure_demo_dataset
-from app.routers import ask, datasets
+from app.routers import ask, datasets, evaluation
 from app.services.dataset_store import cleanup_stale_files, dataset_exists
 
 # Makes the agent's per-attempt log lines visible in the uvicorn console.
@@ -22,17 +22,19 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Text-to-SQL Data Copilot", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="Text-to-SQL Data Copilot", version="0.5.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],  # lets the browser read it on 429 responses
 )
 
 app.include_router(datasets.router)
 app.include_router(ask.router)
+app.include_router(evaluation.router)
 
 
 @app.get("/health")

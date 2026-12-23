@@ -47,9 +47,15 @@ class Attempt(BaseModel):
 
 class AgentResponse(BaseModel):
     question: str
-    status: Literal["success", "failed"]
-    answer: str
+    # "needs_clarification": a question term matched several columns, so we ask instead of guessing.
+    status: Literal["success", "failed", "needs_clarification"]
+    answer: str  # for needs_clarification this equals clarifying_question
     sql: str | None = None  # the validated SQL that actually ran (success only)
     chart_type: ChartType = "none"
     result: QueryResult | None = None
     attempts: list[Attempt]
+    # Only set when status == "needs_clarification". The UI shows the options as buttons and
+    # re-asks the question with `clarification_term` replaced by the chosen option.
+    clarifying_question: str | None = None
+    clarification_term: str | None = None
+    clarification_options: list[str] = Field(default_factory=list)

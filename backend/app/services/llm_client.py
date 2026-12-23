@@ -35,7 +35,7 @@ class LLMProvider(Protocol):
         *,
         json_mode: bool = False,
         temperature: float = 0.0,
-        max_tokens: int = 800,
+        max_tokens: int = 4096,
     ) -> str:
         """Send chat messages ([{'role': ..., 'content': ...}]) and return the reply text."""
         ...
@@ -77,7 +77,7 @@ class GroqProvider:
         *,
         json_mode: bool = False,
         temperature: float = 0.0,
-        max_tokens: int = 800,
+        max_tokens: int = 4096
     ) -> str:
         payload: dict = {
             "model": self.model,
@@ -85,11 +85,12 @@ class GroqProvider:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        if json_mode:
-            # Groq's JSON mode needs the word "JSON" somewhere in the prompt (our system prompt has it).
-            payload["response_format"] = {"type": "json_object"}
+        # if json_mode:
+        #     # Groq's JSON mode needs the word "JSON" somewhere in the prompt (our system prompt has it).
+        #     payload["response_format"] = {"type": "json_object"}
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
-
+        if "gpt-oss" in self.model:
+            payload["reasoning_effort"] = "low"
         try:
             if self._client is not None:
                 resp = self._client.post(GROQ_URL, json=payload, headers=headers)

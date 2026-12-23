@@ -1,8 +1,10 @@
 """Self-correcting text-to-SQL agent.
 
-Loop: ask the LLM for SQL -> validate + execute (Part 2 guardrails) -> on any failure send the
-failed SQL and the exact error back and try again, up to 1 + max_sql_retries attempts.
-After a success, a second LLM call turns the top result rows into a plain-English answer.
+Flow: match question terms to the schema (fuzzy, no LLM) -> if a term is truly ambiguous, ask a
+clarifying question and stop -> otherwise ask the LLM for SQL -> validate + execute (Part 2
+guardrails) -> on any failure send the failed SQL and the exact error back and try again, up to
+1 + max_sql_retries attempts. After a success, a second LLM call turns the top result rows into a
+plain-English answer.
 
 LLMError (rate limit, timeout, bad key) is NOT caught around generation: infrastructure
 problems are not the model's mistakes, so they don't use up attempts. The API layer maps them.
@@ -15,13 +17,14 @@ from pydantic import ValidationError
 
 from app.agent_models import AgentResponse, Attempt, AttemptStatus, ChartType, SQLGeneration
 from app.config import settings
+from app.services.context_builder import build_schema_context
 from app.services.dataset_store import load_profile
 from app.services.llm_client import LLMError, LLMProvider
+from app.services.matcher import match_question
 from app.services.prompts import (
     ANSWER_SYSTEM_PROMPT,
     SQL_SYSTEM_PROMPT,
     build_answer_user_prompt,
-    build_basic_schema_context,
     build_sql_user_prompt,
 )
 from app.services.sql_executor import (
@@ -118,7 +121,23 @@ def run_agent(
     max_attempts = 1 + max(0, retries)
 
     profile = load_profile(dataset_id)  # raises DatasetNotFoundError
-    schema_context = build_basic_schema_context(profile)
+
+    # Step 0 (no LLM call): map question words to columns/values; ask instead of guessing.
+    matches = match_question(question, profile)
+    if matches.ambiguities:
+        ambiguity = matches.ambiguities[0]  # one question at a time
+        logger.info("clarification needed: %s -> %s", ambiguity.term, ambiguity.options)
+        return AgentResponse(
+            question=question,
+            status="needs_clarification",
+            answer=ambiguity.question,
+            chart_type="none",
+            attempts=[],
+            clarifying_question=ambiguity.question,
+            clarification_term=ambiguity.term,
+            clarification_options=ambiguity.options,
+        )
+    schema_context = build_schema_context(profile, matches)
 
     attempts: list[Attempt] = []
     result: QueryResult | None = None

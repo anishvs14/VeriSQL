@@ -1,0 +1,177 @@
+[
+  {
+    "id": "q01",
+    "question": "How many orders are in the dataset?",
+    "gold_sql": "SELECT COUNT(*) AS order_count FROM sales",
+    "tags": ["aggregate"]
+  },
+  {
+    "id": "q02",
+    "question": "What is the total revenue?",
+    "gold_sql": "SELECT ROUND(SUM(total_revenue), 2) AS total_revenue FROM sales",
+    "tags": ["aggregate"]
+  },
+  {
+    "id": "q03",
+    "question": "What is the average unit price?",
+    "gold_sql": "SELECT ROUND(AVG(unit_price), 2) AS avg_unit_price FROM sales",
+    "tags": ["aggregate"]
+  },
+  {
+    "id": "q04",
+    "question": "How many orders were placed in each region?",
+    "gold_sql": "SELECT region, COUNT(*) AS orders FROM sales GROUP BY region",
+    "tags": ["group_by"]
+  },
+  {
+    "id": "q05",
+    "question": "What is the total revenue by category?",
+    "gold_sql": "SELECT category, ROUND(SUM(total_revenue), 2) AS revenue FROM sales GROUP BY category",
+    "tags": ["group_by"]
+  },
+  {
+    "id": "q06",
+    "question": "Which region has the highest total profit?",
+    "gold_sql": "SELECT region FROM sales GROUP BY region ORDER BY SUM(profit) DESC LIMIT 1",
+    "ordered": true,
+    "tags": ["group_by", "top_n"]
+  },
+  {
+    "id": "q07",
+    "question": "What are the top 5 products by total revenue?",
+    "gold_sql": "SELECT product, ROUND(SUM(total_revenue), 2) AS revenue FROM sales GROUP BY product ORDER BY revenue DESC LIMIT 5",
+    "ordered": true,
+    "tags": ["group_by", "top_n"]
+  },
+  {
+    "id": "q08",
+    "question": "How many orders did each customer segment place?",
+    "gold_sql": "SELECT customer_segment, COUNT(*) AS orders FROM sales GROUP BY customer_segment",
+    "tags": ["group_by"]
+  },
+  {
+    "id": "q09",
+    "question": "What is the average discount percentage?",
+    "gold_sql": "SELECT ROUND(AVG(discount_pct), 2) AS avg_discount_pct FROM sales",
+    "tags": ["aggregate"]
+  },
+  {
+    "id": "q10",
+    "question": "What is the total quantity sold?",
+    "gold_sql": "SELECT SUM(quantity) AS total_quantity FROM sales",
+    "tags": ["aggregate"]
+  },
+  {
+    "id": "q11",
+    "question": "What was the total revenue last month?",
+    "gold_sql": "SELECT ROUND(SUM(total_revenue), 2) AS revenue FROM sales WHERE order_date >= DATE '2024-12-01' AND order_date < DATE '2025-01-01'",
+    "tags": ["time", "relative_date"]
+  },
+  {
+    "id": "q12",
+    "question": "What was the total revenue in 2024?",
+    "gold_sql": "SELECT ROUND(SUM(total_revenue), 2) AS revenue FROM sales WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01'",
+    "tags": ["time"]
+  },
+  {
+    "id": "q13",
+    "question": "How many orders were placed this year?",
+    "gold_sql": "SELECT COUNT(*) AS order_count FROM sales WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01'",
+    "tags": ["time", "relative_date"]
+  },
+  {
+    "id": "q14",
+    "question": "What was the total revenue in November 2024?",
+    "gold_sql": "SELECT ROUND(SUM(total_revenue), 2) AS revenue FROM sales WHERE order_date >= DATE '2024-11-01' AND order_date < DATE '2024-12-01'",
+    "tags": ["time"]
+  },
+  {
+    "id": "q15",
+    "question": "Show the total revenue for each month of 2024, with the month formatted as YYYY-MM.",
+    "gold_sql": "SELECT strftime(order_date, '%Y-%m') AS month, ROUND(SUM(total_revenue), 2) AS revenue FROM sales WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01' GROUP BY 1 ORDER BY 1",
+    "ordered": true,
+    "tags": ["time", "group_by"]
+  },
+  {
+    "id": "q16",
+    "question": "Which category had the biggest revenue drop last month?",
+    "gold_sql": "SELECT category FROM sales GROUP BY category ORDER BY SUM(CASE WHEN order_date >= DATE '2024-12-01' AND order_date < DATE '2025-01-01' THEN total_revenue ELSE 0 END) - SUM(CASE WHEN order_date >= DATE '2024-11-01' AND order_date < DATE '2024-12-01' THEN total_revenue ELSE 0 END) ASC LIMIT 1",
+    "ordered": true,
+    "tags": ["time", "relative_date", "comparison", "hard"]
+  },
+  {
+    "id": "q17",
+    "question": "How did Electronics revenue change from November to December 2024?",
+    "gold_sql": "SELECT ROUND(SUM(CASE WHEN order_date >= DATE '2024-12-01' AND order_date < DATE '2025-01-01' THEN total_revenue ELSE 0 END) - SUM(CASE WHEN order_date >= DATE '2024-11-01' AND order_date < DATE '2024-12-01' THEN total_revenue ELSE 0 END), 2) AS revenue_change FROM sales WHERE category = 'Electronics'",
+    "tags": ["time", "comparison", "filter", "hard"]
+  },
+  {
+    "id": "q18",
+    "question": "Which month in 2024 had the highest revenue? Give the month as YYYY-MM.",
+    "gold_sql": "SELECT strftime(order_date, '%Y-%m') AS month FROM sales WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01' GROUP BY 1 ORDER BY SUM(total_revenue) DESC LIMIT 1",
+    "ordered": true,
+    "tags": ["time", "top_n"]
+  },
+  {
+    "id": "q19",
+    "question": "What is the total revenue from Electronics?",
+    "gold_sql": "SELECT ROUND(SUM(total_revenue), 2) AS revenue FROM sales WHERE category = 'Electronics'",
+    "tags": ["filter"]
+  },
+  {
+    "id": "q20",
+    "question": "How many orders were placed in the West region?",
+    "gold_sql": "SELECT COUNT(*) AS order_count FROM sales WHERE region = 'West'",
+    "tags": ["filter"]
+  },
+  {
+    "id": "q21",
+    "question": "What is the average profit per order for the Corporate segment?",
+    "gold_sql": "SELECT ROUND(AVG(profit), 2) AS avg_profit FROM sales WHERE customer_segment = 'Corporate'",
+    "tags": ["filter", "aggregate"]
+  },
+  {
+    "id": "q22",
+    "question": "What is the total revenue from Home & Kitchen?",
+    "gold_sql": "SELECT ROUND(SUM(total_revenue), 2) AS revenue FROM sales WHERE category = 'Home & Kitchen'",
+    "tags": ["filter", "special_characters"]
+  },
+  {
+    "id": "q23",
+    "question": "Which product has the highest average discount percentage?",
+    "gold_sql": "SELECT product FROM sales GROUP BY product ORDER BY AVG(discount_pct) DESC LIMIT 1",
+    "ordered": true,
+    "tags": ["group_by", "top_n"]
+  },
+  {
+    "id": "q24",
+    "question": "What percentage of total revenue comes from Electronics?",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN category = 'Electronics' THEN total_revenue ELSE 0 END) / SUM(total_revenue), 2) AS electronics_share_pct FROM sales",
+    "tags": ["comparison", "hard"]
+  },
+  {
+    "id": "q25",
+    "question": "Which region had the highest revenue last year?",
+    "gold_sql": "SELECT region FROM sales WHERE order_date >= DATE '2023-01-01' AND order_date < DATE '2024-01-01' GROUP BY region ORDER BY SUM(total_revenue) DESC LIMIT 1",
+    "ordered": true,
+    "tags": ["time", "relative_date", "top_n"]
+  },
+  {
+    "id": "q26",
+    "question": "What is the average number of days between order date and ship date?",
+    "gold_sql": "SELECT ROUND(AVG(ship_date - order_date), 2) AS avg_days_to_ship FROM sales",
+    "tags": ["aggregate", "date_math"]
+  },
+  {
+    "id": "c01",
+    "question": "Show the total revenue by date.",
+    "expected_status": "needs_clarification",
+    "tags": ["clarification"]
+  },
+  {
+    "id": "c02",
+    "question": "How many orders were placed on each date?",
+    "expected_status": "needs_clarification",
+    "tags": ["clarification"]
+  }
+]
